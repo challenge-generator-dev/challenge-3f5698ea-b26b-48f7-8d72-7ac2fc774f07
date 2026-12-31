@@ -1,0 +1,33 @@
+# El reto es un benchmark en memoria: no necesita Tomcat, puertos ni API HTTP.
+# La aplicacion arranca como proceso de consola, ejecuta el analisis y termina.
+spring:
+  application:
+    name: loans-complexity-benchmark
+  main:
+    web-application-type: none
+    banner-mode: off
+
+loans:
+  benchmark:
+    # Volumen reproducible del escenario usado por el analisis comparativo.
+    client-count: 1000
+    loan-count: 5000
+    # Carga de consultas configurable sin recompilar:
+    # LOANS_QUERY_COUNT=250000 java -jar ... o la variable equivalente del IDE.
+    query-count: ${LOANS_QUERY_COUNT:10000}
+    # Presupuesto de memoria de 64 MiB expresado en bytes para evitar ambiguedades.
+    # Un valor cero desactiva la restriccion de memoria en la recomendacion.
+    memory-budget-bytes: ${LOANS_MEMORY_BUDGET_BYTES:67108864}
+  report:
+    # Ruta relativa al directorio de trabajo; el adaptador de salida la resuelve.
+    # Se puede reemplazar con LOANS_REPORT_PATH sin tocar el codigo.
+    path: ${LOANS_REPORT_PATH:reports/complexity-report.txt}
+    # El mismo informe debe producir siempre la misma representacion UTF-8.
+    charset: UTF-8
+
+logging:
+  level:
+    root: INFO
+    com.pragma.loans: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n"
